@@ -1,0 +1,19 @@
+name: Add a mod to the list
+description: Suggest a mod for Perihelion's in-game search
+title: "Add: "
+body:
+  - type: input
+    attributes: { label: DLL name, description: "Without .dll", placeholder: MyMod }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Page, description: "GitHub project or Space Engineers 2 page on Nexus Mods" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What does it do?, description: "One or two sentences, up to 300 characters" }
+    validations: { required: true }
+  - type: checkboxes
+    attributes:
+      label: Please confirm
+      options:
+        - label: The mod's source code is public, or I explain below why not
+          required: true

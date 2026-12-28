@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Reference Include="$(Game)\VRage.*.dll;$(Game)\Game2.*.dll;$(Game)\Avalonia*.dll;$(Game)\DynamicData.dll;$(Game)\System.Reactive.dll;$(Game)\Steamworks.NET.dll" Private="false" />
+    <Reference Include="..\..\lib\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

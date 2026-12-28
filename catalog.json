@@ -1,0 +1,12 @@
+{
+  "mods": [
+    {
+      "name": "SE2-HOTAS",
+      "title": "HOTAS",
+      "author": "cursed-blaze",
+      "about": "Fly with joysticks, throttles and pedals.",
+      "page": "https://github.com/cursed-blaze/SE2-HOTAS",
+      "tags": ["controls", "joystick", "flight"]
+    }
+  ]
+}

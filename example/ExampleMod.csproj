@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>     <!-- the version is in the code -->
+    <!-- Change this to your own game folder. -->
+    <Game>C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineers2\Game2</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Game)\VRage.Core.dll" Private="false" />
+    <Reference Include="$(Game)\VRage.Library.dll" Private="false" />
+    <Reference Include="$(Game)\Avalonia.Base.dll" Private="false" />
+    <Reference Include="$(Game)\Avalonia.Controls.dll" Private="false" />
+  </ItemGroup>
+</Project>

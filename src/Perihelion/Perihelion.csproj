@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Reference Include="$(Game)\VRage.Core.dll" Private="false" />
+    <!-- Built first, then carried inside Perihelion.dll. -->
+    <ProjectReference Include="..\PerihelionCore\PerihelionCore.csproj" ReferenceOutputAssembly="false" OutputItemType="Carried" />
+    <EmbeddedResource Include="..\..\lib\0Harmony.dll" LogicalName="0Harmony.dll" />
+  </ItemGroup>
+  <Target Name="CarryCore" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths;CoreCompile">
+    <ItemGroup>
+      <EmbeddedResource Include="@(Carried)" LogicalName="PerihelionCore.dll" Type="Non-Resx" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>
