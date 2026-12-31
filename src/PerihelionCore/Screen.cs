@@ -101,6 +101,24 @@ namespace Perihelion
             catch (Exception e) { Mods.Log("Update check: " + e.Message); }
         }
 
+        /// <summary>The player pressed Update: download the new core and let it take over. No restart.</summary>
+        private static async System.Threading.Tasks.Task UpdateOwn()
+        {
+            Refresh("Downloading Perihelion " + Updates.Own + "…");
+            string result;
+            try
+            {
+                await System.Threading.Tasks.Task.Run(() => Updates.Download(_mods.Folder));
+                if (_stopped) return;
+                Updates.Own = null;
+                Mods.Log("Downloaded a new Perihelion from GitHub.");
+                result = _mods.Reload();
+            }
+            catch (Exception e) { result = "Perihelion could not be updated: " + e.Message; }
+            Mods.Log(result);
+            if (!_stopped) Refresh(result);
+        }
+
         internal static void Try(string what, Action action)
         {
             try { action(); }
@@ -290,14 +308,23 @@ namespace Perihelion
                     Orientation = Orientation.Horizontal, Spacing = 18,
                     Children = { Button("Start them now", true, () => { var r = _mods.StartSkipped(); Mods.Log(r); Fill(tab, r); }), Middle(Text(Recovery.Notice, 17, "#F28C1E")) },
                 });
-            if (Updates.Own != null) all.Children.Add(NewVersion("Perihelion", Updates.Own, Updates.OwnPage));
+            if (Updates.Own != null)
+            {
+                Button update = null;
+                update = Button("Update", true, () => { update.IsEnabled = false; _ = UpdateOwn(); });
+                all.Children.Add(new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 18,
+                    Children = { update, NewVersion("Perihelion", Updates.Own, Updates.OwnPage) },
+                });
+            }
             try { AddSync(all, () => Fill(tab, "")); }
             catch (Exception e) { Mods.Log("No syncing: " + e.Message); }
             all.Children.Add(body);
             Button check = null;
             check = Button(CheckUpdates ? "On" : "Off", false, () => { CheckUpdates = !CheckUpdates; check.Content = CheckUpdates ? "On" : "Off"; if (CheckUpdates) _ = LookForUpdates(); });
             check.Width = 90;
-            all.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18, Children = { check, Middle(Text("Ask GitHub for new versions of my mods when the game starts. Nothing is installed by itself.", 16, "#A8C4D0")) } });
+            all.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18, Children = { check, Middle(Text("Ask GitHub for new versions of my mods when the game starts. Nothing is installed until you say so.", 16, "#A8C4D0")) } });
             all.Children.Add(Text($"Perihelion {typeof(Mods).Assembly.GetName().Version?.ToString(3)}. Mods folder: {_mods.Folder}", 14, "#7F98A3"));
             tab.Content = new ScrollViewer { Content = all };
         }

@@ -35,7 +35,7 @@ Everything is under **Settings > Mods Settings**.
 - **If the game breaks:** when the last start failed or a mod crashed the game, you're asked whether to start without mods. You can also hold **Esc** while the game starts.
 - After a game update you're asked once whether to start with mods that haven't been used with that version yet.
 - **Copy report** copies what someone needs to help you: versions, mods and the log. Your Windows user folder is left out.
-- When the game starts, Perihelion asks GitHub whether your mods have newer releases, if their authors named a page. It only tells you. You can switch it off.
+- When the game starts, Perihelion asks GitHub whether your mods have newer releases, if their authors named a page. It only tells you, and nothing is installed by itself. Perihelion's own new version has an **Update** button that downloads and starts it without a restart. You can switch the check off.
 - If a hosting Steam friend has other versions, you're told before you join and can sync, join anyway or cancel. Both of you need Perihelion and must be Steam friends.
 - The log is `Perihelion.log`, in the game's folder in `%AppData%`.
 

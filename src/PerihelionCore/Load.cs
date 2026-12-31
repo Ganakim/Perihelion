@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Runtime.Loader;
 using Keen.VRage.Core.Plugins;
 
-[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 [assembly: AssemblyMetadata("GitHub", "Ganakim/Perihelion")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v9.0")]
 
