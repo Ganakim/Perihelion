@@ -33,7 +33,7 @@ namespace Perihelion
     internal static class HostCheck
     {
         private const string PlayersKey = "perihelion_for", ModsKey = "perihelion_", ShareKey = "perihelion_share", MeKey = "perihelion_me";
-        private const int Channel = 7342, Reliable = 8;
+        private const int Channel = 7342, Reliable = 8 | 32;     // 32: start over when an earlier connection broke
         private static readonly FieldInfo Clients = typeof(IdentitiesSessionComponent).GetField("_clientIds", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly Dictionary<string, string> Published = new();
         private static Mods _mods;
@@ -115,6 +115,8 @@ namespace Perihelion
                 }
             };
             _timer.Start();
+            // Finding a route takes Steam some seconds, so have it ready before anyone asks.
+            try { SteamNetworkingUtils.InitRelayNetworkAccess(); } catch (Exception e) { Mods.Log("Steam network: " + e.Message); }
             _wire = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
             _wire.Tick += (_, _) =>
             {
@@ -242,7 +244,8 @@ namespace Perihelion
 
         private static Transfer.Receiver _receiver;
         private static CSteamID _source;
-        private static long _lastNews;
+        private static long _lastNews, _lastTry;
+        private static byte[] _request;
 
         private static Action<string> _onProgress;
         private static Action<bool, string> _onEnd;
@@ -260,10 +263,12 @@ namespace Perihelion
             if (!_mods.Has("0Harmony")) names.Add("0Harmony");      // a library some mods need
             _source = from.Id;
             _receiver = new Transfer.Receiver(names);
-            _lastNews = Environment.TickCount64;
+            _lastNews = _lastTry = Environment.TickCount64;
+            _request = Transfer.Request(_myId, names);
+            Hang(_source);      // whatever is left of an earlier try
             Progress = "Asking the host…";
             Mods.Log($"Asking the host for {string.Join(", ", names)}.");
-            var result = Send(_source, Transfer.Request(_myId, names));
+            var result = Send(_source, _request);
             if (result != EResult.k_EResultOK) { End("Steam could not reach the host: " + result); return; }
             _wire.Start();
             ModsScreen.Refresh(null);
@@ -296,6 +301,7 @@ namespace Perihelion
         {
             if (_receiver == null) return;
             _receiver = null;
+            if (!ok) Hang(_source);
             var end = _onEnd;
             _onEnd = null; _onProgress = null;
             Progress = "";
@@ -338,7 +344,28 @@ namespace Perihelion
                 if (queue.Count == 0) Outgoing.Remove(to);
             }
 
-            if (_receiver != null && Environment.TickCount64 - _lastNews > 30000) End("The host did not answer. Nothing was changed.");
+            // The connection broke before anything came: ask again, on a new one.
+            if (_receiver is { Bytes: 0 } && Environment.TickCount64 - _lastTry > 3000 && Broken(_source))
+            {
+                _lastTry = Environment.TickCount64;
+                Mods.Log("The connection to the host failed. Trying again.");
+                Hang(_source);
+                Send(_source, _request);
+            }
+            if (_receiver != null && Environment.TickCount64 - _lastNews > 45000) End("The host did not answer. Nothing was changed.");
+        }
+
+        private static bool Broken(CSteamID user)
+        {
+            var id = Identity(user);
+            return SteamNetworkingMessages.GetSessionConnectionInfo(ref id, out _, out _) is ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_None
+                or ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer or ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ProblemDetectedLocally;
+        }
+
+        private static void Hang(CSteamID user)
+        {
+            var id = Identity(user);
+            SteamNetworkingMessages.CloseSessionWithUser(ref id);
         }
 
         private static SteamNetworkingIdentity Identity(CSteamID user)

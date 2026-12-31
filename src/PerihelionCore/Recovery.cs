@@ -104,7 +104,8 @@ namespace Perihelion
         }
 
         public static (string Hash, string Game) Good(string name) => State["Good." + name]?.Split('@') is { Length: 2 } g ? (g[0], g[1]) : ("", "");
-        public static string LastCrash => State["LastCrash"];
+        private const string NoCrash = "FirstLogMessageException";
+        public static string LastCrash => State["LastCrash"] is { } c && !c.Contains(NoCrash) ? c : null;
 
         // ---- noticing a crash and a normal exit --------------------------------------------------
 
@@ -142,7 +143,8 @@ namespace Perihelion
         {
             try
             {
-                if (e == null) return;
+                // When it closes, the game reports the first warning of the session the same way as a crash.
+                if (e == null || e.GetType().Name == NoCrash) return;
                 var culprit = Culprit(e);
                 Mods.Log($"CRASH{(culprit == null ? "" : ", probably " + culprit)}: {e}");
                 State["LastCrash"] = $"{DateTime.Now:yyyy-MM-dd HH:mm}, {(culprit == null ? "no mod in the trace" : "probably " + culprit)}: {e.GetType().Name}: {e.Message}";
